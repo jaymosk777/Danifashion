@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DANI FASHION - Sistema de Gestión de Ventas</title>
+    <link rel="icon" href="images/dani.jpg" type="image/jpeg" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+      <div class="login-form">
+        <h2>DANI FASHION</h2>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input
+              type="password"
+              id="password"
+              class="form-control"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%">
+            Iniciar Sesión
+          </button>
+        </form>
+        <p style="margin-top: 15px; text-align: center; font-size: 0.9rem">
+          Usuarios de prueba:<br />
+          admin@example.com / password123<br />
+          vendedor@example.com / password123
+        </p>
+      </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="container" style="display: none">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <img src="images/dani.jpg" alt="DANI FASHION Logo" class="logo" />
+          <h2>DANI FASHION</h2>
+        </div>
+        <div class="sidebar-menu">
+          <div class="menu-item active" data-page="dashboard">
+            <i>📊</i> <span class="menu-text">Dashboard</span>
+          </div>
+          <div class="menu-item" data-page="products">
+            <i>📦</i> <span class="menu-text">Productos</span>
+          </div>
+          <div class="menu-item" data-page="sales">
+            <i>💰</i> <span class="menu-text">Ventas</span>
+          </div>
+          <div
+            class="menu-item admin-only"
+            data-page="users"
+            style="display: none"
+          >
+            <i>👥</i> <span class="menu-text">Usuarios</span>
+          </div>
+          <div class="menu-item" id="logoutBtn">
+            <i>🚪</i> <span class="menu-text">Cerrar Sesión</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <div class="header">
+          <h1 id="pageTitle">Dashboard</h1>
+          <div class="user-info">
+            <span id="userName">Usuario</span>
+            <span id="userRole" class="badge"></span>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Dashboard -->
+          <div id="dashboardPage" class="page">
+            <div class="stats-container">
+              <div class="stat-card sales">
+                <h3>Ventas del Día</h3>
+                <div class="number" id="dailySales">0</div>
+                <p>Total en ventas hoy</p>
+              </div>
+              <div class="stat-card products">
+                <h3>Productos en Stock</h3>
+                <div class="number" id="totalProducts">0</div>
+                <p>Productos disponibles</p>
+              </div>
+              <div class="stat-card users admin-only" style="display: none">
+                <h3>Vendedores Activos</h3>
+                <div class="number" id="activeSellers">0</div>
+                <p>Personal activo</p>
+              </div>
+              <div
+                class="stat-card commission vendedor-only"
+                style="display: none"
+              >
+                <h3>Mi Comisión</h3>
+                <div class="number" id="myCommission">$0</div>
+                <p>Comisión del día</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Últimas Ventas</div>
+              </div>
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Fecha</th>
+                      <th>Vendedor</th>
+                      <th>Total</th>
+                      <th>Productos</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentSalesTable">
+                    <!-- Las ventas recientes se cargarán aquí -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Products -->
+          <div id="productsPage" class="page" style="display: none">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Catálogo de Productos</div>
+                <div>
+                  <input
+                    type="text"
+                    id="productSearch"
+                    class="form-control"
+                    placeholder="Buscar productos..."
+                    style="display: inline-block; width: auto"
+                  />
+                  <button
+                    id="addProductBtn"
+                    class="btn btn-primary admin-only"
+                    style="display: none"
+                  >
+                    Agregar Producto
+                  </button>
+                </div>
+              </div>
+              <div class="product-grid" id="productsGrid">
+                <!-- Los productos se cargarán aquí -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Sales -->
+          <div id="salesPage" class="page" style="display: none">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Historial de Ventas</div>
+                <button id="newSaleBtn" class="btn btn-success">
+                  Nueva Venta
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Fecha</th>
+                      <th>Vendedor</th>
+                      <th>Total</th>
+                      <th>Productos</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salesTable">
+                    <!-- Las ventas se cargarán aquí -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Users -->
+          <div id="usersPage" class="page" style="display: none">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Gestión de Usuarios</div>
+                <button id="addUserBtn" class="btn btn-primary">
+                  Agregar Usuario
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nombre</th>
+                      <th>Email</th>
+                      <th>Rol</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTable">
+                    <!-- Los usuarios se cargarán aquí -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shopping Cart -->
+      <div class="cart-container">
+        <div class="cart-panel" id="cartPanel">
+          <div class="card-header">
+            <div class="card-title">Carrito de Compras</div>
+          </div>
+          <div id="cartItems">
+            <!-- Los productos del carrito se cargarán aquí -->
+          </div>
+          <div class="cart-total">Total: $<span id="cartTotal">0</span></div>
+          <div style="padding: 15px">
+            <button
+              id="checkoutBtn"
+              class="btn btn-success"
+              style="width: 100%"
+            >
+              Realizar Venta
+            </button>
+          </div>
+        </div>
+        <div class="cart-button" id="cartButton">
+          <span>🛒</span>
+          <div class="cart-count" id="cartCount">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title" id="productModalTitle">Agregar Producto</div>
+          <button class="modal-close" id="closeProductModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="productForm">
+            <input type="hidden" id="productId" />
+            <div class="form-group">
+              <label for="productName">Nombre del Producto</label>
+              <input
+                type="text"
+                id="productName"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="productDescription">Descripción</label>
+              <textarea
+                id="productDescription"
+                class="form-control"
+                rows="3"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="productPrice">Precio</label>
+              <input
+                type="number"
+                id="productPrice"
+                class="form-control"
+                step="0.01"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="productStock">Stock</label>
+              <input
+                type="number"
+                id="productStock"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="productImage">Imagen</label>
+              <select id="productImage" class="form-control">
+                <option value="images/image1.png">image1.png</option>
+                <option value="images/image2.png">image2.png</option>
+                <option value="images/image3.png">image3.png</option>
+                <option value="images/image4.png">image4.png</option>
+                <option value="images/image5.png">image5.png</option>
+                <option value="images/image6.png">image6.png</option>
+                <option value="images/image7.png">image7.png</option>
+                <option value="images/image8.png">image8.png</option>
+                <option value="images/image9.png">image9.png</option>
+                <option value="images/image10.png">image10.png</option>
+                <option value="images/image11.png">image11.png</option>
+                <option value="images/image12.png">image12.png</option>
+                <option value="images/image13.png">image13.png</option>
+                <option value="images/image14.png">image14.png</option>
+                <option value="images/image15.png">image15.png</option>
+                <option value="images/image16.png">image16.png</option>
+                <option value="images/image17.png">image17.png</option>
+                <option value="images/image18.png">image18.png</option>
+                <option value="images/image19.png">image19.png</option>
+                <option value="images/image20.png">image20.png</option>
+                <option value="images/image21.png">image21.png</option>
+                <option value="images/image22.png">image22.png</option>
+                <option value="images/image23.png">image23.png</option>
+                <option value="images/image24.png">image24.png</option>
+                <option value="images/image25.png">image25.png</option>
+                <option value="images/image26.png">image26.png</option>
+                <option value="images/image27.png">image27.png</option>
+                <option value="images/image28.png">image28.png</option>
+                <option value="images/image29.png">image29.png</option>
+                <option value="images/image30.png">image30.png</option>
+                <option value="images/image31.png">image31.png</option>
+                <option value="images/image32.png">image32.png</option>
+                <option value="images/image33.png">image33.png</option>
+                <option value="images/image34.png">image34.png</option>
+                <option value="images/image35.png">image35.png</option>
+                <option value="images/image36.png">image36.png</option>
+                <option value="images/image37.png">image37.png</option>
+                <option value="images/image38.png">image38.png</option>
+                <option value="images/image39.png">image39.png</option>
+                <option value="images/image40.png">image40.png</option>
+                <option value="images/image41.png">image41.png</option>
+                <option value="images/image42.png">image42.png</option>
+                <option value="images/image43.png">image43.png</option>
+                <option value="images/image44.png">image44.png</option>
+                <option value="images/image45.png">image45.png</option>
+                <option value="images/image46.png">image46.png</option>
+                <option value="images/image47.png">image47.png</option>
+                <option value="images/image48.png">image48.png</option>
+                <option value="images/image49.png">image49.png</option>
+                <option value="images/image50.png">image50.png</option>
+                <option value="images/image51.png">image51.png</option>
+                <option value="images/image52.png">image52.png</option>
+                <option value="images/image53.png">image53.png</option>
+                <option value="images/image54.png">image54.png</option>
+                <option value="images/image55.png">image55.png</option>
+                <option value="images/image56.png">image56.png</option>
+                <option value="images/image57.png">image57.png</option>
+                <option value="images/image58.png">image58.png</option>
+                <option value="images/image59.png">image59.png</option>
+                <option value="images/image60.png">image60.png</option>
+                <option value="images/image61.png">image61.png</option>
+                <option value="images/image62.png">image62.png</option>
+                <option value="images/image63.png">image63.png</option>
+                <option value="images/image64.png">image64.png</option>
+                <option value="images/image65.png">image65.png</option>
+                <option value="images/image66.png">image66.png</option>
+                <option value="images/image67.png">image67.png</option>
+                <option value="images/image68.png">image68.png</option>
+                <option value="images/image69.png">image69.png</option>
+                <option value="images/image70.png">image70.png</option>
+                <option value="images/image71.png">image71.png</option>
+                <option value="images/image72.png">image72.png</option>
+                <option value="images/image73.png">image73.png</option>
+                <option value="images/image74.png">image74.png</option>
+                <option value="images/image75.png">image75.png</option>
+                <option value="images/image76.png">image76.png</option>
+                <option value="images/image77.png">image77.png</option>
+                <option value="images/image78.png">image78.png</option>
+                <option value="images/image79.png">image79.png</option>
+                <option value="images/image80.png">image80.png</option>
+                <option value="images/image81.png">image81.png</option>
+                <option value="images/image82.png">image82.png</option>
+                <option value="images/image83.png">image83.png</option>
+                <option value="images/image84.png">image84.png</option>
+                <option value="images/image85.png">image85.png</option>
+                <option value="images/image86.png">image86.png</option>
+                <option value="images/image87.png">image87.png</option>
+                <option value="images/image88.png">image88.png</option>
+                <option value="images/image89.png">image89.png</option>
+                <option value="images/image90.png">image90.png</option>
+                <option value="images/image91.png">image91.png</option>
+                <option value="images/image92.png">image92.png</option>
+                <option value="images/image93.png">image93.png</option>
+                <option value="images/image94.png">image94.png</option>
+                <option value="images/image95.png">image95.png</option>
+                <option value="images/image96.png">image96.png</option>
+                <option value="images/image97.png">image97.png</option>
+                <option value="images/image98.png">image98.png</option>
+                <option value="images/image99.png">image99.png</option>
+                <option value="images/image100.png">image100.png</option>
+                <option value="images/image101.png">image101.png</option>
+                <option value="images/image102.png">image102.png</option>
+                <option value="images/image103.png">image103.png</option>
+                <option value="images/image104.png">image104.png</option>
+                <option value="images/image105.png">image105.png</option>
+                <option value="images/image106.png">image106.png</option>
+                <option value="images/image107.png">image107.png</option>
+                <option value="images/image108.png">image108.png</option>
+                <option value="images/image109.png">image109.png</option>
+                <option value="images/image110.png">image110.png</option>
+                <option value="images/image111.png">image111.png</option>
+                <option value="images/image112.png">image112.png</option>
+                <option value="images/image113.png">image113.png</option>
+                <option value="images/image114.png">image114.png</option>
+                <option value="images/image115.png">image115.png</option>
+                <option value="images/image116.png">image116.png</option>
+                <option value="images/image117.png">image117.png</option>
+                <option value="images/image118.png">image118.png</option>
+                <option value="images/image119.png">image119.png</option>
+                <option value="images/image120.png">image120.png</option>
+                <option value="images/image121.png">image121.png</option>
+                <option value="images/image122.png">image122.png</option>
+                <option value="images/image123.png">image123.png</option>
+                <option value="images/image124.png">image124.png</option>
+                <option value="images/image125.png">image125.png</option>
+                <option value="images/image126.png">image126.png</option>
+                <option value="images/image127.png">image127.png</option>
+                <option value="images/image128.png">image128.png</option>
+                <option value="images/image129.png">image129.png</option>
+                <option value="images/image130.png">image130.png</option>
+                <option value="images/image131.png">image131.png</option>
+                <option value="images/image132.png">image132.png</option>
+                <option value="images/image133.png">image133.png</option>
+                <option value="images/image134.png">image134.png</option>
+                <option value="images/image135.png">image135.png</option>
+                <option value="images/image136.png">image136.png</option>
+                <option value="images/image137.png">image137.png</option>
+                <option value="images/image138.png">image138.png</option>
+                <option value="images/image139.png">image139.png</option>
+                <option value="images/image140.png">image140.png</option>
+                <option value="images/image141.png">image141.png</option>
+                <option value="images/image142.png">image142.png</option>
+                <option value="images/image143.png">image143.png</option>
+                <option value="images/image144.png">image144.png</option>
+                <option value="images/image145.png">image145.png</option>
+                <option value="images/image146.png">image146.png</option>
+                <option value="images/image147.png">image147.png</option>
+                <option value="images/image148.png">image148.png</option>
+                <option value="images/image149.png">image149.png</option>
+                <option value="images/image150.png">image150.png</option>
+                <option value="images/image151.png">image151.png</option>
+                <option value="images/image152.png">image152.png</option>
+                <option value="images/image153.png">image153.png</option>
+                <option value="images/image154.png">image154.png</option>
+                <option value="images/image155.png">image155.png</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="productCategory">Categoría</label>
+              <input type="text" id="productCategory" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              Guardar Producto
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title" id="userModalTitle">Agregar Usuario</div>
+          <button class="modal-close" id="closeUserModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="userForm">
+            <input type="hidden" id="userId" />
+            <div class="form-group">
+              <label for="userFullName">Nombre Completo</label>
+              <input
+                type="text"
+                id="userFullName"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="userEmail">Email</label>
+              <input
+                type="email"
+                id="userEmail"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="userPassword">Contraseña</label>
+              <input
+                type="password"
+                id="userPassword"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="userRoleSelect">Rol</label>
+              <select id="userRoleSelect" class="form-control" required>
+                <option value="vendedor">Vendedor</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              Guardar Usuario
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
